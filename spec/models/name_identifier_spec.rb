@@ -145,6 +145,28 @@ describe NameIdentifier, type: :model, vcr: true do
           expect(NameIdentifier.push_item(response)).to eq(nil)
         end
 
+        it "if resourceTypeGeneral is Award" do
+          item = {
+              "attributes" => {
+                "doi" => "https://doi.org/10.0001/foo.bar",
+                "updated" => "2023-11-15",
+                "types" => {
+                  "resourceTypeGeneral" => "Award"
+                },
+                "creators" => [
+                  "nameIdentifiers" => [
+                    {
+                      "nameIdentifierScheme" => "ORCID",
+                      "nameIdentifier" => "https://orcid.org/0000-0000-0000-0000",
+                    },
+                  ],
+                ],
+              },
+            }
+          expect(NameIdentifier).not_to receive(:send_orcid_claim_message)
+          expect(NameIdentifier.push_item(item)).to eq(nil)
+        end
+
         it "if there aren't any creators" do
           item = {
             "attributes" => {
@@ -232,6 +254,28 @@ describe NameIdentifier, type: :model, vcr: true do
 
             allow(NameIdentifier).to(receive(:send_orcid_claim_message).and_return(nil))
             expect(NameIdentifier.push_item(response)).to (eq(1))
+          end
+
+          it "if resourceTypeGeneral is Text" do
+            item = {
+              "attributes" => {
+                "doi" => "https://doi.org/10.0001/foo.bar",
+                "updated" => "2023-11-15",
+                "types" => {
+                  "resourceTypeGeneral" => "Text"
+                },
+                "creators" => [
+                  "nameIdentifiers" => [
+                    {
+                      "nameIdentifierScheme" => "ORCID",
+                      "nameIdentifier" => "https://orcid.org/0000-0000-0000-0000",
+                    },
+                  ],
+                ],
+              },
+            }
+            allow(NameIdentifier).to(receive(:send_orcid_claim_message).and_return(nil))
+            expect(NameIdentifier.push_item(item)).to eq(1)
           end
 
           it "if there is a related identifier type of 'IsIdenticalTo'" do
