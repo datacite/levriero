@@ -71,13 +71,13 @@ class NameIdentifier < Base
     pid = normalize_doi(doi)
     related_identifiers = Array.wrap(attributes.fetch("relatedIdentifiers",
                                                       nil))
-
+    resource_type_general = attributes.fetch("types", {}).fetch("resourceTypeGeneral", nil)
     raid_registry_record = raid_registry_record?(attributes)
 
-    ## Don't process DOIs with certain relationTypes or DOIs in a raidRegistry
+    ## Don't process DOIs with certain relationTypes, DOIs in a raidRegistry, or DOIs with resourceTypeGeneral Award
     skip_doi = related_identifiers.any? do |related_identifier|
       ["IsPartOf"].include?(related_identifier["relationType"] || "")
-    end || raid_registry_record
+    end || raid_registry_record || resource_type_general == "Award"
 
     creators = attributes.fetch("creators", []).select do |n|
       Array.wrap(n.fetch("nameIdentifiers", nil)).any? do |n|
